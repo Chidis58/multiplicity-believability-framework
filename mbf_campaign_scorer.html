@@ -1,0 +1,380 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1.5rem 0;max-width:720px}
+.tabs{display:flex;gap:8px;margin-bottom:1.5rem;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:0}
+.tab{padding:8px 16px;font-size:14px;cursor:pointer;border:none;background:none;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:var(--font-sans)}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid var(--color-text-primary);font-weight:500}
+.panel{display:none}.panel.active{display:block}
+.q-card{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:12px}
+.q-label{font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.q-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;line-height:1.4}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1}
+.slider-val{font-size:14px;font-weight:500;min-width:32px;text-align:right;color:var(--color-text-primary)}
+.warn{font-size:12px;color:var(--color-text-danger);margin-top:6px;display:none;padding:4px 8px;background:var(--color-background-danger);border-radius:var(--border-radius-md)}
+.warn.show{display:block}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1.5rem}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.weak-box{border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.5rem;border:0.5px solid var(--color-border-danger);background:var(--color-background-danger)}
+.weak-title{font-size:12px;color:var(--color-text-danger);margin-bottom:4px;font-weight:500}
+.weak-text{font-size:14px;color:var(--color-text-danger)}
+.stress-row{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.stress-label{font-size:14px;color:var(--color-text-secondary);flex:1}
+.stress-btn{padding:6px 14px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)}
+.stress-btn:hover{background:var(--color-background-secondary)}
+.stress-result{font-size:13px;color:var(--color-text-secondary);margin-top:4px;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);display:none}
+.stress-result.show{display:block}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em}
+</style>
+
+<div class="wrap">
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('score')">Score campaign</button>
+  <button class="tab" onclick="switchTab('results')">Results</button>
+  <button class="tab" onclick="switchTab('stress')">Stress test</button>
+</div>
+
+<div id="panel-score" class="panel active">
+<div class="q-card">
+  <div class="q-label">Moment power</div>
+  <div class="q-title">Would a stranger stop scrolling in the first 2 seconds?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Barely</span>
+    <input type="range" min="1" max="10" value="5" step="1" id="ei" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Instantly</span>
+    <span class="slider-val" id="ei-v">5</span>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Natural sources</div>
+  <div class="q-title">How many real, unplanned people will record or share this moment?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">0–1</span>
+    <input type="range" min="1" max="10" value="3" step="1" id="mn" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Hundreds+</span>
+    <span class="slider-val" id="mn-v">3</span>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Engineered sources</div>
+  <div class="q-title">How many sources are you seeding, scripting, or placing deliberately?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">None</span>
+    <input type="range" min="1" max="10" value="5" step="1" id="me" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Many</span>
+    <span class="slider-val" id="me-v">5</span>
+  </div>
+  <div class="warn" id="warn-op">⚠ High engineered sources — overreach penalty is rising. Make sure sources look varied, not coordinated.</div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Source variety</div>
+  <div class="q-title">Do your seeded sources look like different people in different places, or the same clip repeated?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Same</span>
+    <input type="range" min="0" max="15" value="8" step="1" id="md" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Very varied</span>
+    <span class="slider-val" id="md-v">0.8</span>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Visual quality</div>
+  <div class="q-title">How raw and authentic does the content feel? (Raw phone video often beats polished ads)</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Low</span>
+    <input type="range" min="1" max="10" value="7" step="1" id="v" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Very high</span>
+    <span class="slider-val" id="v-v">7</span>
+  </div>
+  <div class="warn" id="warn-tf-v">⚠ Very high production value can reduce trust — audiences may read it as an ad.</div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Distribution timing</div>
+  <div class="q-title">How well does your launch timing match platform algorithm conditions or a live cultural moment?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Poor</span>
+    <input type="range" min="1" max="10" value="6" step="1" id="a" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Perfect</span>
+    <span class="slider-val" id="a-v">6</span>
+  </div>
+  <div class="warn" id="warn-tf-a">⚠ Very aggressive early amplification can feel "pushed" — trust may drop.</div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Instant clarity</div>
+  <div class="q-title">Can a stranger understand what's happening in the first 3 seconds — without sound or context?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Needs explanation</span>
+    <input type="range" min="0" max="10" value="8" step="1" id="sc" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Instantly clear</span>
+    <span class="slider-val" id="sc-v">0.8</span>
+  </div>
+  <div class="warn" id="warn-sc">⚠ Low clarity — if people need context to understand this, it won't spread. Add captions or simplify the visual hook.</div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Perceived authenticity</div>
+  <div class="q-title">Would an average viewer think this is genuine, or would they suspect staging?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Looks staged</span>
+    <input type="range" min="0" max="10" value="8" step="1" id="tf" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Completely real</span>
+    <span class="slider-val" id="tf-v">0.8</span>
+  </div>
+  <div class="warn" id="warn-tf">⚠ Low trust — staging is visible. Campaign may go viral but won't convert. Redesign before launch.</div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Brand fit</div>
+  <div class="q-title">Does the brand belong in this story naturally, or does it feel inserted?</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Forced</span>
+    <input type="range" min="0" max="20" value="14" step="1" id="br" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Perfect fit</span>
+    <span class="slider-val" id="br-v">1.4</span>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Audience timing</div>
+  <div class="q-title">Is the audience primed to receive this type of content right now? (crisis season, cultural moment, news cycle)</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Bad timing</span>
+    <input type="range" min="0" max="20" value="12" step="1" id="ar" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">Perfect timing</span>
+    <span class="slider-val" id="ar-v">1.2</span>
+  </div>
+</div>
+
+<div class="q-card">
+  <div class="q-label">Conversion rate estimate</div>
+  <div class="q-title">What % of people who engage will buy or take action? (typical range: 0.5% to 5%)</div>
+  <div class="slider-row">
+    <span style="font-size:12px;color:var(--color-text-secondary)">0.5%</span>
+    <input type="range" min="1" max="10" value="3" step="1" id="cr" oninput="update()">
+    <span style="font-size:12px;color:var(--color-text-secondary)">5%</span>
+    <span class="slider-val" id="cr-v">1.5%</span>
+  </div>
+</div>
+
+<button style="width:100%;padding:12px;font-size:15px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);cursor:pointer;background:var(--color-text-primary);color:var(--color-background-primary);font-family:var(--font-sans);margin-top:8px" onclick="switchTab('results')">See results →</button>
+</div>
+
+<div id="panel-results" class="panel">
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-label">Spread potential</div><div class="metric-val" id="r-sp">—</div><div class="metric-sub">SP score</div></div>
+    <div class="metric-card"><div class="metric-label">Believability</div><div class="metric-val" id="r-b">—</div><div class="metric-sub">B score (max ~1.5)</div></div>
+    <div class="metric-card"><div class="metric-label">Engagement</div><div class="metric-val" id="r-e">—</div><div class="metric-sub">E = SP × B</div></div>
+    <div class="metric-card"><div class="metric-label">Sales index</div><div class="metric-val" id="r-s">—</div><div class="metric-sub">Relative value</div></div>
+  </div>
+
+  <div class="weak-box" id="weak-box">
+    <div class="weak-title">Weakest link</div>
+    <div class="weak-text" id="weak-text">—</div>
+  </div>
+
+  <div style="margin-bottom:1.5rem">
+    <div class="section-title">Campaign radar</div>
+    <div style="position:relative;width:100%;height:300px"><canvas id="radarChart"></canvas></div>
+  </div>
+
+  <button style="width:100%;padding:10px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans)" onclick="switchTab('score')">← Adjust scores</button>
+</div>
+
+<div id="panel-stress" class="panel">
+  <div class="section-title">What-if scenarios</div>
+  <p style="font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem">Test how your campaign holds up under adverse conditions.</p>
+
+  <div class="stress-row">
+    <div class="stress-label">Amplification drops 50% (algorithm ignores you)</div>
+    <button class="stress-btn" onclick="runStress('a_drop')">Simulate</button>
+  </div>
+  <div class="stress-result" id="sr-a_drop"></div>
+
+  <div class="stress-row" style="margin-top:1rem">
+    <div class="stress-label">Trust factor drops 30% (staging becomes visible)</div>
+    <button class="stress-btn" onclick="runStress('tf_drop')">Simulate</button>
+  </div>
+  <div class="stress-result" id="sr-tf_drop"></div>
+
+  <div class="stress-row" style="margin-top:1rem">
+    <div class="stress-label">Source diversity collapses (engineered posts look identical)</div>
+    <button class="stress-btn" onclick="runStress('md_drop')">Simulate</button>
+  </div>
+  <div class="stress-result" id="sr-md_drop"></div>
+
+  <div class="stress-row" style="margin-top:1rem">
+    <div class="stress-label">Best case: everything improves 20%</div>
+    <button class="stress-btn" onclick="runStress('boost')">Simulate</button>
+  </div>
+  <div class="stress-result" id="sr-boost"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let radarInst = null;
+
+function getVals(){
+  const g = id => parseFloat(document.getElementById(id).value);
+  const ei = g('ei'), mn = g('mn'), me = g('me');
+  const md = g('md')/10, v = g('v'), a = g('a');
+  const sc = g('sc')/10, tf = g('tf')/10, br = g('br')/10;
+  const ar = g('ar')/10, crRaw = g('cr');
+  const cr = 0.005 + (crRaw-1)*(0.045/9);
+  const op = me >= 8 ? 0.35 : me >= 6 ? 0.15 : 0.05;
+  return {ei,mn,me,md,v,a,sc,tf,br,ar,cr,op};
+}
+
+function calc(o){
+  const sp = o.ei * (o.mn + o.me) * o.v * o.a;
+  const b = o.md * o.tf * o.sc * (1 - o.op);
+  const e = sp * b;
+  const s = e * o.br * o.cr * o.tf * o.ar;
+  return {sp, b, e, s};
+}
+
+function update(){
+  const ei=+document.getElementById('ei').value;
+  const mn=+document.getElementById('mn').value;
+  const me=+document.getElementById('me').value;
+  const md=+document.getElementById('md').value;
+  const v=+document.getElementById('v').value;
+  const a=+document.getElementById('a').value;
+  const sc=+document.getElementById('sc').value;
+  const tf=+document.getElementById('tf').value;
+  const br=+document.getElementById('br').value;
+  const ar=+document.getElementById('ar').value;
+  const cr=+document.getElementById('cr').value;
+
+  document.getElementById('ei-v').textContent=ei;
+  document.getElementById('mn-v').textContent=mn;
+  document.getElementById('me-v').textContent=me;
+  document.getElementById('md-v').textContent=(md/10).toFixed(1);
+  document.getElementById('v-v').textContent=v;
+  document.getElementById('a-v').textContent=a;
+  document.getElementById('sc-v').textContent=(sc/10).toFixed(1);
+  document.getElementById('tf-v').textContent=(tf/10).toFixed(1);
+  document.getElementById('br-v').textContent=(br/10).toFixed(1);
+  document.getElementById('ar-v').textContent=(ar/10).toFixed(1);
+  document.getElementById('cr-v').textContent=((0.005+(cr-1)*(0.045/9))*100).toFixed(1)+'%';
+
+  const showWarn = (id, cond) => {
+    document.getElementById(id).classList.toggle('show', cond);
+  };
+  showWarn('warn-op', me >= 7);
+  showWarn('warn-tf-v', v >= 9);
+  showWarn('warn-tf-a', a >= 9);
+  showWarn('warn-sc', sc <= 3);
+  showWarn('warn-tf', tf <= 3);
+
+  const o = getVals();
+  const r = calc(o);
+
+  document.getElementById('r-sp').textContent = r.sp.toFixed(0);
+  document.getElementById('r-b').textContent = r.b.toFixed(2);
+  document.getElementById('r-e').textContent = r.e.toFixed(0);
+  document.getElementById('r-s').textContent = r.s.toFixed(1);
+
+  const vars = {
+    'Moment power (EI)': ei/10,
+    'Natural sources': mn/10,
+    'Engineered sources': me/10,
+    'Source variety': md/10,
+    'Visual quality': v/10,
+    'Amplification': a/10,
+    'Clarity': sc/10,
+    'Trust': tf/10,
+    'Brand fit': br/20,
+    'Audience timing': ar/20
+  };
+  const sorted = Object.entries(vars).sort((a,b)=>a[1]-b[1]);
+  const weakName = sorted[0][0];
+  const fixes = {
+    'Moment power (EI)': 'Find a more emotionally charged angle or hook. The core moment needs more stopping power.',
+    'Natural sources': 'Stage near a location with high foot traffic or built-in audience. More organic witnesses = more M_n.',
+    'Engineered sources': 'Add more seeding points — influencers, planted locations, or a mechanism that triggers user participation.',
+    'Source variety': 'Diversify your seeded content: different creators, locations, formats, and contexts. Identical clips look staged.',
+    'Visual quality': 'Improve raw authenticity. Consider phone-video format over polished production.',
+    'Amplification': 'Align launch to a live cultural moment, trending topic, or platform peak period.',
+    'Clarity': 'Add captions or simplify the visual hook. A stranger should understand what is happening in 3 seconds without sound.',
+    'Trust': 'Reduce visible staging signals. Make the engineered elements feel genuinely organic.',
+    'Brand fit': 'Find a story angle where the brand naturally belongs — not inserted, but essential.',
+    'Audience timing': 'Wait for or create a moment when the audience is primed for this type of content.'
+  };
+  document.getElementById('weak-text').textContent = `${weakName} — ${fixes[weakName]}`;
+
+  const labels = Object.keys(vars);
+  const data = Object.values(vars).map(x => Math.round(x*10));
+
+  if(radarInst){
+    radarInst.data.labels = labels;
+    radarInst.data.datasets[0].data = data;
+    radarInst.update();
+  } else {
+    radarInst = new Chart(document.getElementById('radarChart'),{
+      type:'radar',
+      data:{
+        labels,
+        datasets:[{
+          label:'Campaign score',
+          data,
+          backgroundColor:'rgba(55,138,221,0.15)',
+          borderColor:'#378add',
+          borderWidth:2,
+          pointBackgroundColor:'#378add',
+          pointRadius:3
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        scales:{r:{min:0,max:10,ticks:{stepSize:2,font:{size:10}},pointLabels:{font:{size:11}}}},
+        plugins:{legend:{display:false}}
+      }
+    });
+  }
+}
+
+function runStress(type){
+  const o = getVals();
+  const base = calc(o);
+  let mod = {...o};
+  let label = '';
+
+  if(type==='a_drop'){mod.a=o.a*0.5;label='Amplification −50%';}
+  else if(type==='tf_drop'){mod.tf=o.tf*0.7;label='Trust −30%';}
+  else if(type==='md_drop'){mod.md=0.2;label='Source diversity collapsed';}
+  else if(type==='boost'){mod={...o,ei:Math.min(10,o.ei*1.2),v:Math.min(10,o.v*1.2),a:Math.min(10,o.a*1.2),md:Math.min(1.5,o.md*1.2)};label='All key variables +20%';}
+
+  const stressed = calc(mod);
+  const delta = ((stressed.e - base.e)/base.e*100).toFixed(1);
+  const sign = delta >= 0 ? '+' : '';
+  const verdict = Math.abs(delta) < 15 ? 'Campaign is resilient to this scenario.' : delta < 0 ? 'Campaign depends heavily on this variable — worth addressing before launch.' : 'Good upside potential if you can achieve this.';
+
+  const el = document.getElementById('sr-'+type);
+  el.innerHTML = `<strong>${label}:</strong> Engagement ${sign}${delta}% (${base.e.toFixed(0)} → ${stressed.e.toFixed(0)}). ${verdict}`;
+  el.classList.add('show');
+}
+
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['score','results','stress'][i]===name);
+  });
+  document.querySelectorAll('.panel').forEach(p=>{
+    p.classList.toggle('active',p.id==='panel-'+name);
+  });
+  if(name==='results') update();
+}
+
+update();
+</script>
